@@ -1,0 +1,337 @@
+generator client {
+  provider = "postgresql"
+  output = "./node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  address     String?
+  phone       String?
+  email       String?
+  website     String?
+  currency    String   @default("PKR")
+  timezone    String   @default("Asia/Karachi")
+  branches    Branch[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Branch {
+  id          String   @id @default(uuid())
+  name        String
+  address     String
+  phone       String?
+  organizationId String @map("organization_id")
+  organization Organization @relation(fields: [organizationId], references: [id])
+  users       User[]
+  orders      Order[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model User {
+  id                String   @id @default(uuid())
+  name              String
+  email             String   @unique
+  password          String
+  pin               String?    // PIN for POS login
+  role              String
+  branchId          String?  @map("branch_id")
+  branch            Branch?   @relation(fields: [branchId], references: [id])
+  orders            Order[]
+  customerAddresses CustomerAddress[]
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  permissions Permission[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  roleId      String   @map("role_id")
+  role        Role     @relation(fields: [roleId], references: [id])
+  module      String   // e.g., "orders", "delivery", "catalog"
+  action      String   // e.g., "view", "create", "edit", "delete", "approve"
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Customer {
+  id            String   @id @default(uuid())
+  name          String
+  phone         String
+  email         String? @unique
+  address       String?
+  totalOrders   Int      @default(0)
+  totalSpent    Float    @default(0)
+  customerAddresses CustomerAddress[]
+  orders        Order[]
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+}
+
+model CustomerAddress {
+  id            String   @id @default(uuid())
+  customerId    String   @map("customer_id")
+  customer      Customer @relation(fields: [customerId], references: [id])
+  address       String
+  landmark      String?
+  latitude      Float
+  longitude     Float
+  isDefault     Boolean  @default(true)
+  created_at    DateTime @default(now())
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  parentId    String?  @map("parent_id")
+  parent      Category? @relation(name: "parentCategory", fields: [parentId], references: [id])
+  children    Category[] @relation(name: "categoryChildren", fields: [parentId], references: [id])
+  products    Product[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  categoryId  String   @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id])
+  variants    ProductVariant[]
+  modifiers   ProductModifier[]
+  combos      Combo[]
+  orderItems  OrderItem[]
+  isActive    Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model ProductVariant {
+  id          String   @id @default(uuid())
+  productId   String   @map("product_id")
+  product     Product @relation(fields: [productId], references: [id])
+  name        String
+  priceAdjustment Float @default(0)
+  sku         String?
+  orderItems  OrderItem[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model ProductModifier {
+  id          String   @id @default(uuid())
+  groupId     String   @map("group_id")
+  group       ModifierGroup @relation(fields: [groupId], references: [id])
+  name        String
+  priceAdjustment Float @default(0)
+  isAvailable Boolean @default(true)
+  orderItems  OrderItem[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model ModifierGroup {
+  id          String   @id @default(uuid())
+  name        String
+  isRequired  Boolean  @default(false)
+  maxSelections Int?   // null = unlimited, set in logic
+  minSelections Int?   @default(0)
+  categoryId  String?  @map("category_id")
+  category    Category? @relation(name: "groupCategory", fields: [categoryId], references: [id])
+  products    Product[]
+  modifierGroups Category[] // categories that use this modifier group
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Combo {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  isActive    Boolean  @default(true)
+  items       ComboItem[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model ComboItem {
+  id          String   @id @default(uuid())
+  comboId     String   @map("combo_id")
+  combo       Combo    @relation(fields: [comboId], references: [id])
+  productId   String   @map("product_id")
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Int      @default(1)
+}
+
+model Order {
+  id                String   @id @default(uuid())
+  branchId          String   @map("branch_id")
+  customerId        String?  @map("customer_id")
+  customer          Customer? @relation(fields: [customerId], references: [id])
+  status            String
+  paymentStatus     String   // pending, authorized, captured, refunded, settled
+  subtotal          Float
+  tax               Float      @default(0)
+  discount          Float      @default(0)
+  total             Float
+  paymentMethod     String?  // cash, card, jazzcash, easypaisa, raast
+  riderId         String?  @map("rider_id")
+  deliveryAddress   String?
+  notes             String?
+  orderType         String   // dine-in, takeaway, delivery
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  items             OrderItem[]
+  payments          Payment[]
+  refunds           Refund[]
+  statusHistory     OrderStatusHistory[]
+  riderSettlements  RiderSettlement[]
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String   @map("order_id")
+  order       Order    @relation(fields: [orderId], references: [id])
+  productId   String   @map("product_id")
+  product     Product  @relation(fields: [productId], references: [id])
+  variantId   String?  @map("variant_id")
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  quantity    Int
+  price       Float    // price at time of order
+  modifiers   ProductModifier[]
+  created_at  DateTime @default(now())
+}
+
+model OrderStatusHistory {
+  id          String   @id @default(uuid())
+  orderId     String   @map("order_id")
+  order       Order    @relation(fields: [orderId], references: [id])
+  fromStatus  String?
+  toStatus    String
+  changedBy   String?  // user who made the change
+  changedAt   DateTime @default(now())
+}
+
+model Rider {
+  id                String   @id @default(uuid())
+  name              String
+  phone             String
+  email             String? @unique
+  licenseNumber     String?
+  vehicleType       String
+  vehicleColor      String?
+  currentLatitude   Float?   // for live tracking
+  currentLongitude  Float?   // for live tracking
+  status            String   // unassigned, assigned, accepted, en_route_to_restaurant, picked_up, en_route_to_customer, arrived, delivered, failed_delivery, returned
+  currentOrderId    String?  @map("current_order_id")
+  currentOrder      Order?   @relation(fields: [currentOrderId], references: [id])
+  totalDeliveries   Int      @default(0)
+  totalEarnings     Float    @default(0)
+  isActive          Boolean  @default(true)
+  settlements       RiderSettlement[]
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+}
+
+model RiderSettlement {
+  id              String   @id @default(uuid())
+  riderId         String   @map("rider_id")
+  rider           Rider    @relation(fields: [riderId], references: [id])
+  orderId         String   @map("order_id")
+  order           Order    @relation(fields: [orderId], references: [id])
+  amount          Float
+  status          String   // pending, paid, cancelled
+  paymentMethod   String?
+  created_at      DateTime @default(now())
+}
+
+model Inventory {
+  id          String   @id @default(uuid())
+  ingredient  String
+  currentQty  Float
+  reorderThreshold Float
+  unit        String
+  branchId    String? @map("branch_id")
+  transactions InventoryTransaction[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model InventoryTransaction {
+  id              String   @id @default(uuid())
+  inventoryId     String   @map("inventory_id")
+  inventory       Inventory @relation(fields: [inventoryId], references: [id])
+  orderItemId     String?  @map("order_item_id")
+  type          String   // deduction, adjustment, restock
+  quantity      Float
+  referenceType   String   // order, purchase, adjustment
+  referenceId     String?  // orderId, purchaseId
+  created_at      DateTime @default(now())
+}
+
+model Payment {
+  id              String   @id @default(uuid())
+  orderId         String   @map("order_id")
+  order           Order    @relation(fields: [orderId], references: [id])
+  amount          Float
+  paymentMethod   String   // cash, card, jazzcash, easypaisa, raast
+  status          String   // pending, authorized, captured, refunded, settled
+  transactionId   String?  // external gateway transaction ID
+  receivedBy      String?  // user who received payment
+  created_at      DateTime @default(now())
+}
+
+model Refund {
+  id              String   @id @default(uuid())
+  orderId         String   @map("order_id")
+  order           Order    @relation(fields: [orderId], references: [id])
+  amount          Float
+  reason          String?
+  status          String   // pending, approved, processed, rejected
+  approvedBy      String?  // admin who approved
+  approvedAt      DateTime?
+  created_at      DateTime @default(now())
+}
+
+model AuditLog {
+  id              String   @id @default(uuid())
+  entityType      String   // e.g., "order", "payment", "refund", "inventory"
+  entityId        String
+  action          String   // e.g., "create", "update", "refund", "void"
+  performedBy     String   // user or system
+  oldValues       Json?
+  newValues       Json?
+  ipAddress       String?
+  userAgent       String?
+  created_at      DateTime @default(now())
+}
+
+model SyncQueue {
+  id              String   @id @default(uuid())
+  entityType      String   // e.g., "order", "payment", "rider_location"
+  entityId        String
+  op              String   // create, update, delete
+  payload         Json
+  status          String   // pending, synced, failed
+  retryCount      Int      @default(0)
+  created_at      DateTime @default(now())
+  synced_at       DateTime?
+}
