@@ -1,5 +1,6 @@
 import { Printer, X, Check } from 'lucide-react';
 import type { Order } from '../types/restaurant';
+import { useRestaurant } from '../context/RestaurantContext';
 
 interface ReceiptModalProps {
   order: Order | null;
@@ -7,6 +8,7 @@ interface ReceiptModalProps {
 }
 
 export default function ReceiptModal({ order, onClose }: ReceiptModalProps) {
+  const { ownerProfile } = useRestaurant();
   if (!order) return null;
 
   const handlePrint = () => {
@@ -48,9 +50,9 @@ export default function ReceiptModal({ order, onClose }: ReceiptModalProps) {
               />
               <h1 className="text-base font-black tracking-wider">BURGER 11</h1>
               <p className="text-[11px] text-gray-700 font-bold">Pizza & Fast Food</p>
-              <p className="text-[10px] text-gray-600">Bedian Rd, near Amber Hospital, Haji Park Gohawa, Lahore</p>
-              <p className="text-[10px] text-gray-600">Phone: 0321 4905145 | WhatsApp: 0321-4905145</p>
-              <p className="text-[10px] text-gray-600">Proprietor: Hamza Arif (حمزہ عارف) | PRA NTN: 8934521-7</p>
+              <p className="text-[10px] text-gray-600">{ownerProfile.branchAddress}</p>
+              <p className="text-[10px] text-gray-600">Phone: {ownerProfile.phone} | WhatsApp: {ownerProfile.phone}</p>
+              <p className="text-[10px] text-gray-600">Proprietor: {ownerProfile.name} ({ownerProfile.urduName}) | PRA NTN: 8934521-7</p>
             </div>
 
             {/* Order Meta */}

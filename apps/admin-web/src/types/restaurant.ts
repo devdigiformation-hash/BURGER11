@@ -89,3 +89,14 @@ export interface DashboardStats {
   formattedRevenue: string;
   trendRevenue: string;
 }
+
+export interface OwnerProfile {
+  name: string;
+  urduName: string;
+  role: string;
+  phone: string;
+  email: string;
+  avatar: string;
+  branchName: string;
+  branchAddress: string;
+}

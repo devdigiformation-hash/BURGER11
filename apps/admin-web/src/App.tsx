@@ -14,7 +14,8 @@ import {
   Bell,
   ChevronDown,
   CheckCircle,
-  HardDrive
+  HardDrive,
+  Camera
 } from 'lucide-react';
 import classNames from 'classnames';
 import { RestaurantProvider, useRestaurant } from './context/RestaurantContext';
@@ -29,6 +30,7 @@ import CustomersView from './components/CustomersView';
 import ReportsView from './components/ReportsView';
 import SettingsView from './components/SettingsView';
 import ReceiptModal from './components/ReceiptModal';
+import EditProfileModal from './components/EditProfileModal';
 
 function SidebarItem({
   icon: Icon,
@@ -203,8 +205,9 @@ function Sidebar() {
 }
 
 function Header() {
-  const { searchQuery, setSearchQuery, setActiveTab } = useRestaurant();
+  const { searchQuery, setSearchQuery, setActiveTab, ownerProfile } = useRestaurant();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -242,12 +245,13 @@ function Header() {
         <div
           onClick={() => setActiveTab('settings')}
           className="flex items-center gap-2.5 bg-[#101624] border border-white/10 rounded-xl px-3 py-1.5 cursor-pointer hover:border-white/20 transition-all shadow-sm"
+          title="Branch Settings & Location"
         >
           <div className="w-7 h-7 bg-brand-primary/10 border border-brand-primary/20 rounded-lg flex items-center justify-center text-brand-primary">
             <MapPin size={14} />
           </div>
           <div>
-            <div className="text-xs font-bold text-white leading-tight">Bedian Branch</div>
+            <div className="text-xs font-bold text-white leading-tight">{ownerProfile.branchName}</div>
             <div className="text-[10px] text-brand-muted font-mono">Lahore, PK</div>
           </div>
           <ChevronDown size={13} className="text-brand-muted ml-1" />
@@ -290,25 +294,42 @@ function Header() {
           )}
         </div>
 
-        {/* User Profile */}
+        {/* User Profile / Owner Controls */}
         <div
-          onClick={() => setActiveTab('settings')}
-          className="flex items-center gap-2.5 pl-3 border-l border-white/[0.08] cursor-pointer"
+          onClick={() => setIsEditProfileOpen(true)}
+          className="flex items-center gap-2.5 pl-3 border-l border-white/[0.08] cursor-pointer group hover:opacity-95 transition-all"
+          title="Click to Edit Owner Profile & Photo"
         >
-          <img
-            src="https://images.unsplash.com/photo-1548778797-7d8cf3eefd24?w=200&q=80"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1600603406200-5b2a104684ac?w=200&q=80';
-            }}
-            alt="Hamza Arif"
-            className="w-9 h-9 rounded-full object-cover border-2 border-brand-primary/40 shadow-md ring-2 ring-white/10"
-          />
+          <div className="relative">
+            <img
+              src={ownerProfile.avatar}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1548778797-7d8cf3eefd24?w=200&q=80';
+              }}
+              alt={ownerProfile.name}
+              className="w-9 h-9 rounded-full object-cover border-2 border-brand-primary/50 shadow-md ring-2 ring-white/10 group-hover:border-brand-primary transition-all"
+            />
+            <div className="absolute -bottom-0.5 -right-0.5 bg-[#080B12] rounded-full p-0.5 border border-white/20 text-brand-primary group-hover:scale-110 transition-transform">
+              <Camera size={8} />
+            </div>
+          </div>
           <div>
-            <div className="text-xs font-bold text-white leading-tight">Hamza Arif</div>
-            <div className="text-[10px] text-brand-muted font-mono">Owner / Admin (حمزہ عارف)</div>
+            <div className="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+              <span>{ownerProfile.name}</span>
+              <span className="text-[8px] bg-brand-primary/20 text-brand-primary px-1 rounded font-mono font-bold border border-brand-primary/30 uppercase">
+                Edit
+              </span>
+            </div>
+            <div className="text-[10px] text-brand-muted font-mono">{ownerProfile.role} ({ownerProfile.urduName})</div>
           </div>
         </div>
       </div>
+
+      {/* Edit Owner Profile Modal */}
+      <EditProfileModal
+        isOpen={isEditProfileOpen}
+        onClose={() => setIsEditProfileOpen(false)}
+      />
     </header>
   );
 }

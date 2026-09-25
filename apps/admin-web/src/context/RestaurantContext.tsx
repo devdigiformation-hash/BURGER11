@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import type { Product, Order, Rider, KitchenTicket, InventoryItem, Customer, DashboardStats } from '../types/restaurant';
+import type { Product, Order, Rider, KitchenTicket, InventoryItem, Customer, DashboardStats, OwnerProfile } from '../types/restaurant';
 import {
   fetchDashboardStats,
   fetchProducts,
@@ -60,6 +60,8 @@ interface RestaurantContextType {
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   addCustomer: (customer: { name: string; phone: string; email: string; address: string }) => void;
+  ownerProfile: OwnerProfile;
+  updateOwnerProfile: (profile: Partial<OwnerProfile>) => void;
 }
 
 const defaultStats: DashboardStats = {
@@ -161,6 +163,17 @@ const initialKitchenTickets: KitchenTicket[] = [
   { id: 'k4', orderId: '00119', station: 'Fryer Station', items: [{ name: 'Loaded Fries', qty: 1, note: 'Jalapeno on top' }], status: 'preparing', timeElapsed: '15m', createdTime: '12:25 PM' },
 ];
 
+const defaultOwnerProfile: OwnerProfile = {
+  name: 'Hamza Arif',
+  urduName: 'حمزہ عارف',
+  role: 'Owner & Managing Director',
+  phone: '0321 4905145',
+  email: 'hamzaarif.burger11@gmail.com',
+  avatar: 'https://images.unsplash.com/photo-1548778797-7d8cf3eefd24?w=200&q=80',
+  branchName: 'Bedian Branch',
+  branchAddress: 'Bedian Rd, near to Amber Hospital, Haji Park Gohawa, Lahore',
+};
+
 const RestaurantContext = createContext<RestaurantContextType | null>(null);
 
 export function RestaurantProvider({ children }: { children: ReactNode }) {
@@ -176,6 +189,25 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
   const [printReceiptOrder, setPrintReceiptOrder] = useState<Order | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [ownerProfile, setOwnerProfile] = useState<OwnerProfile>(() => {
+    try {
+      const saved = localStorage.getItem('burger11_owner_profile');
+      if (saved) return { ...defaultOwnerProfile, ...JSON.parse(saved) };
+    } catch (e) {}
+    return defaultOwnerProfile;
+  });
+
+  const updateOwnerProfile = (newProfile: Partial<OwnerProfile>) => {
+    setOwnerProfile((prev) => {
+      const updated = { ...prev, ...newProfile };
+      try {
+        localStorage.setItem('burger11_owner_profile', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+    showToast('Owner profile details updated successfully!');
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -513,6 +545,8 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
         searchQuery,
         setSearchQuery,
         addCustomer,
+        ownerProfile,
+        updateOwnerProfile,
       }}
     >
       {children}
