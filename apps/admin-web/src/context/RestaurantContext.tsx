@@ -112,7 +112,7 @@ const initialProducts: Product[] = [
   { id: 'b11-f6', name: 'Zinger Shawarma', category: 'Fast Food Items', price: 280, stock: true, image: 'https://images.unsplash.com/photo-1561651823-34feb02250e4?w=600&q=85', description: 'Crispy zinger crunch pieces with garlic mayo inside pita bread' },
 
   // 5. Fries
-  { id: 'b11-fr1', name: 'Small Fries', category: 'Fries', price: 200, stock: true, image: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&q=85', description: 'Classic golden salted fries cooked to crunchy perfection' },
+  { id: 'b11-fr1', name: 'Small Fries', category: 'Fries', price: 200, stock: true, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=85', description: 'Classic golden salted fries cooked to crunchy perfection' },
   { id: 'b11-fr2', name: 'Large Fries', category: 'Fries', price: 300, stock: true, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=85', description: 'Golden salted fries, generous jumbo sharing portion' },
   { id: 'b11-fr3', name: 'Loaded Fries', category: 'Fries', price: 500, stock: true, image: 'https://images.unsplash.com/photo-1585109649139-366815a0d713?w=600&q=85', description: 'Crispy fries topped with melted cheddar, chicken tikka chunks & spicy sauces' },
 ];

@@ -33,3 +33,4 @@ src_backup/
 *.bak
 .gemini/
 *.tmp
+.vercel/

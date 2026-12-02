@@ -1,0 +1,10 @@
+node_modules
+apps/admin-web/node_modules
+apps/admin-web/dist
+apps/admin-web/src_backup
+apps/api/dist
+agentic-scope
+start-agentic-scope.bat
+.git
+.vercel
+*.log
